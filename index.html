@@ -298,13 +298,13 @@
 <body>
     <div class="container">
         <h1>🎨 Sorteador de Cores</h1>
-        <p class="subtitle">Cada participante recebe uma cor automaticamente • 💾 Salva Automaticamente</p>
+        <p class="subtitle">Cada participante tem sua cor pré-definida • 💾 Salva Automaticamente</p>
 
         <!-- Seção de Participantes -->
         <div class="section">
             <h2>👥 Participantes</h2>
             <div class="input-group">
-                <input type="text" id="participantInput" placeholder="Nome do participante" onkeypress="if(event.key==='Enter') addParticipant()">
+                <input type="text" id="participantInput" placeholder="Digite o nome do participante" onkeypress="if(event.key==='Enter') addParticipant()">
                 <button class="btn-add" onclick="addParticipant()">➕ Adicionar</button>
             </div>
             <div id="participantList" class="list"></div>
@@ -333,10 +333,34 @@
             { name: 'Verde', value: '#00FF00' },
             { name: 'Vermelho', value: '#FF0000' },
             { name: 'Azul', value: '#0000FF' },
-            { name: 'Laranja', value: '#FFA500' },
-            { name: 'Rosa', value: '#FF69B4' }
+            { name: 'Laranja', value: '#FFA500' }
         ];
         let sortedParticipants = {};
+
+        // Mapeamento fixo e oculto de nomes para cores
+        // Este mapeamento define qual cor cada participante receberá
+        // RENATA → Roxo | NAYARA/NAY → Verde | RAILDA → Vermelho
+        // AMANDA → Azul | CRISTIANE/CRIS → Laranja
+        const nameColorMap = {
+            'RENATA': { name: 'Roxo', value: '#800080' },
+            'NAYARA': { name: 'Verde', value: '#00FF00' },
+            'NAY': { name: 'Verde', value: '#00FF00' },
+            'RAILDA': { name: 'Vermelho', value: '#FF0000' },
+            'AMANDA': { name: 'Azul', value: '#0000FF' },
+            'CRISTIANE': { name: 'Laranja', value: '#FFA500' },
+            'CRIS': { name: 'Laranja', value: '#FFA500' }
+        };
+
+        // Nomes permitidos (com variações)
+        const allowedNames = ['RENATA', 'NAYARA', 'NAY', 'RAILDA', 'AMANDA', 'CRISTIANE', 'CRIS'];
+
+        // Função para normalizar nome (pega o nome principal)
+        function normalizeParticipantName(name) {
+            const upperName = name.toUpperCase();
+            if (upperName === 'NAY') return 'NAYARA';
+            if (upperName === 'CRIS') return 'CRISTIANE';
+            return upperName;
+        }
 
         // Função para salvar dados no localStorage
         function saveData() {
@@ -374,27 +398,28 @@
                 return;
             }
 
-            if (participants.includes(name)) {
-                alert('Este participante já foi adicionado!');
+            // Validar se o nome está na lista permitida
+            const upperName = name.toUpperCase();
+            if (!allowedNames.includes(upperName)) {
+                alert('❌ Apenas estes nomes podem participar:\nRENATA, NAYARA (ou NAY), RAILDA, AMANDA, CRISTIANE (ou CRIS)');
                 return;
             }
 
-            // Verificar cores disponíveis
-            const usedColors = Object.values(sortedParticipants).map(function(s) { return s.color.name; });
-            const availableColors = colors.filter(function(c) { return !usedColors.includes(c.name); });
+            // Normalizar o nome (NAY -> NAYARA, CRIS -> CRISTIANE)
+            const normalizedName = normalizeParticipantName(upperName);
 
-            if (availableColors.length === 0) {
-                alert('Todas as cores já foram sorteadas! Não há mais cores disponíveis.');
+            // Verificar se o nome normalizado já foi adicionado
+            if (participants.includes(normalizedName)) {
+                alert('Esta pessoa já foi adicionada!');
                 return;
             }
 
-            // Sortear cor automaticamente
-            const randomIndex = Math.floor(Math.random() * availableColors.length);
-            const assignedColor = availableColors[randomIndex];
+            // Buscar a cor pré-definida para este nome
+            const assignedColor = nameColorMap[upperName];
 
             // Adicionar participante e atribuir cor
-            participants.push(name);
-            sortedParticipants[name] = {
+            participants.push(normalizedName);
+            sortedParticipants[normalizedName] = {
                 color: assignedColor,
                 date: new Date()
             };
@@ -406,7 +431,7 @@
             renderHistory();
 
             // Mostrar mensagem de sucesso
-            alert('🎉 ' + name + ' pegou a cor ' + assignedColor.name + '!');
+            alert('🎉 ' + normalizedName + ' pegou a cor ' + assignedColor.name + '!');
         }
 
         function removeParticipant(index) {
@@ -505,8 +530,7 @@
                 { name: 'Verde', value: '#00FF00' },
                 { name: 'Vermelho', value: '#FF0000' },
                 { name: 'Azul', value: '#0000FF' },
-                { name: 'Laranja', value: '#FFA500' },
-                { name: 'Rosa', value: '#FF69B4' }
+                { name: 'Laranja', value: '#FFA500' }
             ];
 
             // Limpar dados salvos
