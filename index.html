@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteador de Cores - Confraternização</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00512A 0%, #007C27 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #00512A;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #007C27;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 81, 42, 0.1);
+        }
+
+        .section h2 {
+            color: #00512A;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #007C27;
+            border-radius: 2px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #F0F5CD;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #007C27;
+            box-shadow: 0 0 0 3px rgba(0, 124, 39, 0.1);
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add {
+            background: #007C27;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #00512A;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 124, 39, 0.3);
+        }
+
+        .btn-remove {
+            background: #ff4444;
+            color: white;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .btn-remove:hover {
+            background: #cc0000;
+        }
+
+        .btn-sort {
+            background: linear-gradient(135deg, #00512A 0%, #007C27 100%);
+            color: white;
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .btn-sort:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 124, 39, 0.4);
+        }
+
+        .btn-sort:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-reset {
+            background: #666;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            background: #444;
+        }
+
+        .list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .list-item {
+            background: #F0F5CD;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid;
+            animation: fadeIn 0.5s ease;
+            transition: transform 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #00512A;
+            margin-bottom: 10px;
+        }
+
+        .result-color {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .result-color-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 3px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Sorteador de Cores</h1>
+        <p class="subtitle">Cada participante recebe uma cor automaticamente • 💾 Salva Automaticamente</p>
+
+        <!-- Seção de Participantes -->
+        <div class="section">
+            <h2>👥 Participantes</h2>
+            <div class="input-group">
+                <input type="text" id="participantInput" placeholder="Nome do participante" onkeypress="if(event.key==='Enter') addParticipant()">
+                <button class="btn-add" onclick="addParticipant()">➕ Adicionar</button>
+            </div>
+            <div id="participantList" class="list"></div>
+        </div>
+
+        <!-- Seção de Cores -->
+        <div class="section">
+            <h2>🎨 Cores Disponíveis</h2>
+            <div id="colorList" class="list"></div>
+        </div>
+
+        <!-- Histórico de Sorteios -->
+        <div class="section" id="historySection" style="display: none;">
+            <h2>📋 Histórico de Sorteios</h2>
+            <div id="historyList" class="results"></div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <button class="btn-reset" onclick="resetAll()">🔄 Resetar Tudo</button>
+    </div>
+
+    <script>
+        let participants = [];
+        let colors = [
+            { name: 'Roxo', value: '#800080' },
+            { name: 'Verde', value: '#00FF00' },
+            { name: 'Vermelho', value: '#FF0000' },
+            { name: 'Azul', value: '#0000FF' },
+            { name: 'Laranja', value: '#FFA500' },
+            { name: 'Rosa', value: '#FF69B4' }
+        ];
+        let sortedParticipants = {};
+
+        // Função para salvar dados no localStorage
+        function saveData() {
+            localStorage.setItem('sorteador_participants', JSON.stringify(participants));
+            localStorage.setItem('sorteador_sorted', JSON.stringify(sortedParticipants));
+        }
+
+        // Função para carregar dados do localStorage
+        function loadData() {
+            const savedParticipants = localStorage.getItem('sorteador_participants');
+            const savedSorted = localStorage.getItem('sorteador_sorted');
+            
+            if (savedParticipants) {
+                participants = JSON.parse(savedParticipants);
+            }
+            
+            if (savedSorted) {
+                sortedParticipants = JSON.parse(savedSorted);
+            }
+        }
+
+        window.onload = function() {
+            loadData(); // Carregar dados salvos
+            renderParticipants();
+            renderColors();
+            renderHistory();
+        };
+
+        function addParticipant() {
+            const input = document.getElementById('participantInput');
+            const name = input.value.trim();
+
+            if (name === '') {
+                alert('Por favor, digite um nome!');
+                return;
+            }
+
+            if (participants.includes(name)) {
+                alert('Este participante já foi adicionado!');
+                return;
+            }
+
+            // Verificar cores disponíveis
+            const usedColors = Object.values(sortedParticipants).map(function(s) { return s.color.name; });
+            const availableColors = colors.filter(function(c) { return !usedColors.includes(c.name); });
+
+            if (availableColors.length === 0) {
+                alert('Todas as cores já foram sorteadas! Não há mais cores disponíveis.');
+                return;
+            }
+
+            // Sortear cor automaticamente
+            const randomIndex = Math.floor(Math.random() * availableColors.length);
+            const assignedColor = availableColors[randomIndex];
+
+            // Adicionar participante e atribuir cor
+            participants.push(name);
+            sortedParticipants[name] = {
+                color: assignedColor,
+                date: new Date()
+            };
+
+            input.value = '';
+            saveData();
+            renderParticipants();
+            renderColors();
+            renderHistory();
+
+            // Mostrar mensagem de sucesso
+            alert('🎉 ' + name + ' pegou a cor ' + assignedColor.name + '!');
+        }
+
+        function removeParticipant(index) {
+            const name = participants[index];
+            
+            if (sortedParticipants[name]) {
+                if (!confirm(name + ' já sorteou a cor ' + sortedParticipants[name].color.name + '. Deseja realmente remover este participante? A cor ficará disponível novamente.')) {
+                    return;
+                }
+                delete sortedParticipants[name];
+            }
+            
+            participants.splice(index, 1);
+            saveData(); // Salvar dados
+            renderParticipants();
+            renderColors();
+            renderHistory();
+        }
+
+        function renderParticipants() {
+            const list = document.getElementById('participantList');
+            
+            if (participants.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👤</div>Nenhum participante adicionado</div>';
+                return;
+            }
+
+            list.innerHTML = participants.map(function(name, index) {
+                const data = sortedParticipants[name];
+                const colorIndicator = '<div class="color-preview" style="background-color: ' + data.color.value + '"></div>';
+                
+                return '<div class="list-item">' +
+                    '<span>✅ ' + name + '</span>' +
+                    colorIndicator +
+                    '<button class="btn-remove" onclick="removeParticipant(' + index + ')">✕</button>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderColors() {
+            const list = document.getElementById('colorList');
+            
+            if (colors.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎨</div>Nenhuma cor disponível</div>';
+                return;
+            }
+
+            const usedColors = Object.values(sortedParticipants).map(function(s) { return s.color.name; });
+
+            list.innerHTML = colors.map(function(color) {
+                const isUsed = usedColors.includes(color.name);
+                const statusIcon = isUsed ? '🔒' : '✨';
+                const statusClass = isUsed ? 'style="opacity: 0.5"' : '';
+                
+                return '<div class="list-item" ' + statusClass + '>' +
+                    '<div class="color-preview" style="background-color: ' + color.value + '"></div>' +
+                    '<span>' + statusIcon + ' ' + color.name + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderHistory() {
+            const historySection = document.getElementById('historySection');
+            const historyList = document.getElementById('historyList');
+            
+            const sortedList = Object.keys(sortedParticipants);
+            
+            if (sortedList.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+
+            historySection.style.display = 'block';
+            
+            historyList.innerHTML = sortedList.map(function(name) {
+                const data = sortedParticipants[name];
+                return '<div class="result-card" style="border-left-color: ' + data.color.value + '">' +
+                    '<div class="result-name">👤 ' + name + '</div>' +
+                    '<div class="result-color">' +
+                    '<div class="result-color-box" style="background-color: ' + data.color.value + '"></div>' +
+                    '<span>' + data.color.name + '</span>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function resetAll() {
+            if (!confirm('Tem certeza que deseja resetar tudo? Isso apagará participantes e todos os sorteios realizados.')) {
+                return;
+            }
+
+            participants = [];
+            sortedParticipants = {};
+            colors = [
+                { name: 'Roxo', value: '#800080' },
+                { name: 'Verde', value: '#00FF00' },
+                { name: 'Vermelho', value: '#FF0000' },
+                { name: 'Azul', value: '#0000FF' },
+                { name: 'Laranja', value: '#FFA500' },
+                { name: 'Rosa', value: '#FF69B4' }
+            ];
+
+            // Limpar dados salvos
+            localStorage.removeItem('sorteador_participants');
+            localStorage.removeItem('sorteador_sorted');
+
+            renderParticipants();
+            renderColors();
+            renderHistory();
+        }
+    </script>
+</body>
+</html>
